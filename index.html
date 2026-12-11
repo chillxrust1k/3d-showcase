@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВОРС — бархатная мебель в 3D</title>
+  <meta name="description" content="Интерактивная 3D-витрина мебели: вращайте модель, выбирайте обивку, смотрите в AR.">
+  <meta name="theme-color" content="#f4efe8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23262019'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='18' text-anchor='middle' fill='%23f4efe8'%3EВ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="vendor/model-viewer.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#top" aria-label="ВОРС, на главную">ВОРС</a>
+  <nav class="nav" aria-label="Разделы">
+    <a href="#product">Модели</a>
+    <a href="#details">Детали</a>
+    <a href="#delivery">Доставка</a>
+  </nav>
+  <button class="cart" id="cartBtn" type="button" aria-label="Корзина">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+    <span class="cart-count" id="cartCount">0</span>
+  </button>
+</header>
+
+<main id="top">
+  <section class="showcase" id="product">
+    <div class="viewer-wrap">
+      <model-viewer
+        id="viewer"
+        src="models/chair.glb"
+        alt="3D-модель кресла"
+        camera-controls
+        touch-action="pan-y"
+        auto-rotate
+        auto-rotate-delay="2500"
+        rotation-per-second="18deg"
+        interaction-prompt="auto"
+        shadow-intensity="1.1"
+        shadow-softness="0.9"
+        exposure="1.05"
+        tone-mapping="neutral"
+        environment-image="neutral"
+        camera-orbit="25deg 75deg auto"
+        min-camera-orbit="auto 10deg auto"
+        max-camera-orbit="auto 95deg auto"
+        ar
+        ar-modes="webxr scene-viewer quick-look">
+
+        <div class="progress" slot="progress-bar" id="progress" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <button slot="ar-button" class="ar-btn" type="button">Посмотреть у себя в комнате</button>
+      </model-viewer>
+
+      <div class="viewer-tools" role="toolbar" aria-label="Управление видом">
+        <button type="button" class="tool" id="rotateBtn" aria-pressed="true" title="Автовращение">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>
+          <span>Вращение</span>
+        </button>
+        <button type="button" class="tool" id="dimsBtn" aria-pressed="false" title="Показать габариты">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M3 14v6M21 14v6M7 17v-2M11 17v-3M15 17v-2"/></svg>
+          <span>Размеры</span>
+        </button>
+        <button type="button" class="tool" id="hotspotsBtn" aria-pressed="true" title="Показать детали">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg>
+          <span>Детали</span>
+        </button>
+        <button type="button" class="tool" id="resetBtn" title="Вернуть вид">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>
+          <span>Сброс</span>
+        </button>
+      </div>
+
+      <p class="viewer-hint">Тяните, чтобы вращать. Колесо или щипок меняют масштаб.</p>
+      <p class="viewer-error" id="viewerError" hidden>Не удалось загрузить 3D-модель. Откройте страницу через локальный сервер, а не двойным кликом по файлу.</p>
+    </div>
+
+    <aside class="panel">
+      <div class="tabs" role="tablist" aria-label="Выбор модели" id="tabs"></div>
+
+      <p class="eyebrow" id="pCategory"></p>
+      <h1 class="title" id="pTitle"></h1>
+      <p class="lead" id="pLead"></p>
+
+      <div class="price-row">
+        <span class="price" id="pPrice"></span>
+        <span class="price-old" id="pPriceOld"></span>
+      </div>
+
+      <fieldset class="swatches">
+        <legend>Обивка: <strong id="variantName"></strong></legend>
+        <div class="swatch-list" id="swatches"></div>
+      </fieldset>
+
+      <div class="buy-row">
+        <div class="qty" aria-label="Количество">
+          <button type="button" id="qtyMinus" aria-label="Меньше">−</button>
+          <output id="qty">1</output>
+          <button type="button" id="qtyPlus" aria-label="Больше">+</button>
+        </div>
+        <button type="button" class="btn-primary" id="addBtn">В корзину</button>
+      </div>
+
+      <ul class="facts" id="pFacts"></ul>
+    </aside>
+  </section>
+
+  <section class="details" id="details">
+    <h2>Из чего это сделано</h2>
+    <div class="cards" id="detailCards"></div>
+  </section>
+
+  <section class="delivery" id="delivery">
+    <div>
+      <h2>Доставка и примерка</h2>
+      <p>Привезём за 3–5 дней и соберём на месте. Не подошёл оттенок? Вернём в течение 30 дней без объяснения причин.</p>
+    </div>
+    <ol class="steps">
+      <li><span><strong>Повертите модель</strong> и выберите обивку</span></li>
+      <li><span><strong>Примерьте в AR</strong> с телефона прямо в своей комнате</span></li>
+      <li><span><strong>Оформите заказ</strong>, менеджер перезвонит</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>ВОРС — учебный проект-витрина. Магазин вымышленный, заказы не принимаются.</p>
+  <p>3D-модели: «Sheen Chair» (CC0) и «Glam Velvet Sofa» (CC BY 4.0), автор Eric Chadwick, © Wayfair LLC, из
+    <a href="https://github.com/KhronosGroup/glTF-Sample-Assets" target="_blank" rel="noopener">Khronos glTF Sample Assets</a>.
+    Рендер: <a href="https://modelviewer.dev" target="_blank" rel="noopener">&lt;model-viewer&gt;</a>.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
